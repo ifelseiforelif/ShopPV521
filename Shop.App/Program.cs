@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Shop.App.Configurators;
 using Shop.App.Data;
+using Shop.App.Repositories;
+using Shop.App.Services;
 using Shop.Domain.Entities;
 using Shop.Domain.Enums;
 
@@ -16,8 +18,8 @@ namespace Shop.App
             {
                 DbContextConfigurator.Configure(options);
             });
-
-
+            services.AddScoped<ProductService>();
+            services.AddScoped<ProductRepository>(); 
 
             var provider = services.BuildServiceProvider();
 
@@ -25,9 +27,21 @@ namespace Shop.App
 
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+         
+            var productService = scope.ServiceProvider.GetRequiredService<ProductService>();
+            
 
             if (context.Database.CanConnect())
             {
+                var products = productService.GetAllProducts();
+                foreach (var p in products)
+                {
+                    Console.WriteLine($"Product: {p.Name}");
+                    foreach (var cp in p.CategoryProducts)
+                    {
+                        Console.WriteLine($"  Category: {cp.Category.Name}, Store: {cp.Store}");
+                    }
+                }
                 //var product = new Product
                 //{
                 //    Name = "булочка",
@@ -90,8 +104,7 @@ namespace Shop.App
             {
                 Console.WriteLine("Не вдалось підключитись до БД");
             }
-            //var academy = scope.ServiceProvider.GetRequiredService<Academy>();
-            //var result = await academy.AddGroup();
+           
         }
     }
 }
